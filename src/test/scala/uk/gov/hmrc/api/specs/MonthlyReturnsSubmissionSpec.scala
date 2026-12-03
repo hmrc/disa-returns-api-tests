@@ -90,7 +90,7 @@ class MonthlyReturnsSubmissionSpec extends BaseSpec, LazyLogging {
       submissionRequest(
         authToken,
         isaManagerReference = isaReference,
-        ndString = validNdjsonTestData(5845).stripSuffix("\n")
+        ndString = validNdjsonTestData(6000).stripSuffix("\n")
       )
 
     Then("A 413 status code is returned")
