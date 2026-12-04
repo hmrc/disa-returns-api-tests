@@ -44,18 +44,4 @@ class DisaReturnsStubService extends HttpClient {
       10.seconds
     )
   }
-
-  def openObligationStatus(isaReference: String): StandaloneWSResponse =
-    Await.result(
-      mkRequest(s"$disa_returns_stub_host/etmp/open-obligation-status/$isaReference")
-        .post(""),
-      10.seconds
-    )
-
-  def closeObligationStatus(isaReference: String): StandaloneWSResponse =
-    Await.result(
-      mkRequest(s"$disa_returns_stub_host/etmp/declaration/$isaReference")
-        .post(""),
-      10.seconds
-    )
 }
