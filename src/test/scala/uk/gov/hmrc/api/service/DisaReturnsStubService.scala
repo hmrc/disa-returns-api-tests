@@ -38,7 +38,7 @@ class DisaReturnsStubService extends HttpClient {
          |}
          |""".stripMargin
     Await.result(
-      mkRequest(s"$disa_returns_stub_host/test-only/etmp/reporting-window-state")
+      mkRequest(s"$disa_returns_stub_host/etmp/reporting-window-state")
         .withHttpHeaders(CONTENT_TYPE -> JSON)
         .post(payload),
       10.seconds
@@ -47,7 +47,7 @@ class DisaReturnsStubService extends HttpClient {
 
   def openObligationStatus(isaReference: String): StandaloneWSResponse =
     Await.result(
-      mkRequest(s"$disa_returns_stub_host/test-only/etmp/open-obligation-status/$isaReference")
+      mkRequest(s"$disa_returns_stub_host/etmp/open-obligation-status/$isaReference")
         .post(""),
       10.seconds
     )

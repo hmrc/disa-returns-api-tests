@@ -96,7 +96,7 @@ trait BaseSpec extends AnyFeatureSpec with GivenWhenThen with Matchers with Befo
 
   def openReportingWindow(): Unit = {
     Given("The reporting window is open")
-    disaReturnsStubService.setReportingWindow(true)
+    disaReturnsStubService.setReportingWindow(true).status shouldBe NO_CONTENT
   }
 
   object ZReferenceGenerator {
