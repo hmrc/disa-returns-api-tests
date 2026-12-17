@@ -119,6 +119,17 @@ class DisaReturnsService extends HttpClient {
     )
   }
 
+  def cleanupMonthlyReturns(isaManagerReference: String): StandaloneWSResponse = {
+    val payload = Json.stringify(Json.obj("zReferences" -> Seq(isaManagerReference)))
+
+    Await.result(
+      mkRequest(s"$disaReturnsSubmissionHost/test-only/monthly-returns/cleanup")
+        .withHttpHeaders(CONTENT_TYPE -> JSON)
+        .post(payload),
+      10.seconds
+    )
+  }
+
   def setClock(isaManagerReference: String, date: String): StandaloneWSResponse = {
     val payload = Json.stringify(
       Json.obj(
