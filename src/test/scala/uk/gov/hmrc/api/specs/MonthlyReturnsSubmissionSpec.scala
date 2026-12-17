@@ -17,7 +17,8 @@
 package uk.gov.hmrc.api.specs
 
 import com.typesafe.scalalogging.LazyLogging
-import play.api.http.Status.{NO_CONTENT, REQUEST_ENTITY_TOO_LARGE}
+import play.api.http.Status.{BAD_REQUEST, NO_CONTENT, REQUEST_ENTITY_TOO_LARGE}
+import play.api.libs.json.{JsObject, Json}
 import play.api.libs.ws.StandaloneWSResponse
 import uk.gov.hmrc.api.constant.AppConfig.env
 import uk.gov.hmrc.api.utils.BaseSpec
@@ -122,5 +123,19 @@ class MonthlyReturnsSubmissionSpec extends BaseSpec, LazyLogging {
     val response = submissionRequest(agentToken, isaManagerReference = agentIsaReference)
 
     assertAgentClientRelationshipNotFound(response)
+  }
+
+  Scenario("7. A submission with a row missing its NINO is rejected") {
+    val validRow      = Json.parse(validNdjsonTestData().linesIterator.next()).as[JsObject]
+    val invalidNdjson = Json.stringify(validRow - "nino")
+
+    val response = submissionRequest(
+      authToken,
+      isaManagerReference = isaReference,
+      ndString = invalidNdjson
+    )
+
+    response.status                                 shouldBe BAD_REQUEST
+    (Json.parse(response.body) \ "code").as[String] shouldBe "NINO_OR_ACC_NUM_MISSING"
   }
 }

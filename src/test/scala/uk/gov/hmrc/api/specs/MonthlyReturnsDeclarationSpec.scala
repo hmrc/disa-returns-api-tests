@@ -113,4 +113,17 @@ class MonthlyReturnsDeclarationSpec extends BaseSpec, LazyLogging {
 
     assertAgentClientRelationshipNotFound(response)
   }
+
+  Scenario("6. A nil declaration is accepted before NPS rejects it for Z1500") {
+    val isaReference = "Z1500"
+    val authToken    = authHelper.getAuthBearerToken(isaReference)
+    disaReturnsService.cleanupMonthlyReturns(isaReference).status           shouldBe NO_CONTENT
+    disaReturnsService.setClock(isaReference, declarationPeriodDate).status shouldBe NO_CONTENT
+
+    try {
+      // The API queues the declaration and the NPS stub returns 500 when the worker processes Z1500
+      val response = declarationRequest(authToken, isaReference, nilReturn = true)
+      response.status shouldBe OK
+    } finally disaReturnsService.deleteOverrides(Seq(isaReference)).status shouldBe NO_CONTENT
+  }
 }

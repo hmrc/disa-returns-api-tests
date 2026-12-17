@@ -29,7 +29,7 @@ class ReportingWindowOverrideSpec extends BaseSpec {
 
   Scenario("1. An active reporting-window override allows a monthly return submission") {
     Given("I have valid authentication for an ISA manager")
-    val isaReference = generateRandomZReference()
+    val isaReference = generateNewIsaReference()
     val authToken    = authHelper.getAuthBearerToken(isaReference, uniqueCredentialId())
     val now          = submissionClockInstant
 
@@ -45,7 +45,7 @@ class ReportingWindowOverrideSpec extends BaseSpec {
 
   Scenario("2. An inactive reporting-window override prevents a monthly return submission") {
     Given("I have valid authentication for an ISA manager")
-    val isaReference = generateRandomZReference()
+    val isaReference = generateNewIsaReference()
     val authToken    = authHelper.getAuthBearerToken(isaReference, uniqueCredentialId())
     val now          = submissionClockInstant
 
@@ -63,7 +63,7 @@ class ReportingWindowOverrideSpec extends BaseSpec {
 
   Scenario("3. A later reporting-window override replaces the previous override") {
     Given("I have configured a future reporting window")
-    val isaReference = generateRandomZReference()
+    val isaReference = generateNewIsaReference()
     val authToken    = authHelper.getAuthBearerToken(isaReference, uniqueCredentialId())
     val now          = submissionClockInstant
     setOverride(isaReference, now.plusSeconds(3600), now.plusSeconds(7200)).status shouldBe NO_CONTENT
@@ -79,8 +79,8 @@ class ReportingWindowOverrideSpec extends BaseSpec {
 
   Scenario("4. A reporting-window override only applies to its Z-reference") {
     Given("Two Z-references have different reporting-window overrides")
-    val firstIsaReference  = generateRandomZReference()
-    val secondIsaReference = generateRandomZReference()
+    val firstIsaReference  = generateNewIsaReference()
+    val secondIsaReference = generateNewIsaReference()
     val firstAuthToken     = authHelper.getAuthBearerToken(firstIsaReference, uniqueCredentialId())
     val secondAuthToken    = authHelper.getAuthBearerToken(secondIsaReference, uniqueCredentialId())
     val now                = submissionClockInstant
@@ -107,7 +107,7 @@ class ReportingWindowOverrideSpec extends BaseSpec {
 
   Scenario("5. An invalid reporting-window override does not replace an existing override") {
     Given("I have configured an active reporting window")
-    val isaReference = generateRandomZReference()
+    val isaReference = generateNewIsaReference()
     val authToken    = authHelper.getAuthBearerToken(isaReference, uniqueCredentialId())
     val now          = submissionClockInstant
     setOverride(isaReference, now.minusSeconds(60), now.plusSeconds(300)).status shouldBe NO_CONTENT
@@ -120,6 +120,24 @@ class ReportingWindowOverrideSpec extends BaseSpec {
 
     And("The previous active override still permits a monthly return")
     submissionRequest(authToken, isaReference).status shouldBe NO_CONTENT
+  }
+
+  Scenario("6. A declaration is rejected when its reporting window is closed") {
+    val isaReference = generateNewIsaReference()
+    val authToken    = authHelper.getAuthBearerToken(isaReference, uniqueCredentialId())
+    val now          = submissionClockInstant
+
+    setOverride(isaReference, now.plusSeconds(3600), now.plusSeconds(7200)).status shouldBe NO_CONTENT
+
+    val response = declarationRequest(authToken, isaReference, nilReturn = true)
+    response.status                                 shouldBe FORBIDDEN
+    (Json.parse(response.body) \ "code").as[String] shouldBe "REPORTING_WINDOW_CLOSED"
+  }
+
+  private def generateNewIsaReference(): String = {
+    val isaReference = generateRandomZReference()
+    disaReturnsService.cleanupMonthlyReturns(isaReference).status shouldBe NO_CONTENT
+    isaReference
   }
 
   private def setOverride(isaReference: String, startDate: Instant, endDate: Instant) =
